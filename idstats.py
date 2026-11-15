@@ -21,6 +21,7 @@ Usage (Python)
 Usage (command line)
 --------------------
   python idstats.py ingest            # rebuild warehouse from everything in download/
+  python idstats.py add FILE.xlsx     # merge one export into the committed warehouse
   python idstats.py search wage bali  # keyword search of the catalog
   python idstats.py summary           # counts by topic / frequency / level
 """
@@ -70,6 +71,7 @@ TOPICS = {
     "Poverty Gap Index (P1)": "Poverty",
     "Poverty Severity Index": "Poverty",
     "Average Monthly Poverty Line per Capita": "Poverty",
+    "Gini Coefficient Index": "Inequality",
 }
 
 # name segments that describe presentation, not the concept
@@ -77,9 +79,29 @@ NOISE_SEGMENTS = {"SNA 2008", "2010p", "Annual", "Quarterly", "Monthly",
                   "Semiannually", "Half-yearly"}
 ISLAND_GROUPS = {"Sumatera", "Java", "Kalimantan", "Sulawesi", "Bali and Nusa Tenggara",
                  "Bali & Nusa Tenggara", "Nusa Tenggara", "Maluku", "Maluku and Papua", "Maluku & Papua"}
-# province spellings that differ between the Subnational field and series names
-ALIASES = {"DI Yogyakarta": "Yogyakarta", "Jakarta": "DKI Jakarta", "Bangka Belitung Islands": "Bangka Belitung",
-           "South West Papua": "Southwest Papua"}
+# province names as used in the catalog (the Subnational field of the GDP exports)
+PROVINCES = {"Aceh", "Bali", "Bangka Belitung Islands", "Banten", "Bengkulu", "Central Java",
+             "Central Kalimantan", "Central Papua", "Central Sulawesi", "DI Yogyakarta", "East Java",
+             "East Kalimantan", "East Nusa Tenggara", "Gorontalo", "Jakarta", "Jambi", "Lampung", "Maluku",
+             "North Kalimantan", "North Maluku", "North Sulawesi", "North Sumatera", "Papua",
+             "Papua Mountains", "Riau", "Riau Islands", "South East Sulawesi", "South Kalimantan",
+             "South Papua", "South Sulawesi", "South Sumatera", "South West Papua", "West Java",
+             "West Kalimantan", "West Nusa Tenggara", "West Papua", "West Sulawesi", "West Sumatera"}
+# other spellings of a province found in series names or in the Subnational field
+ALIASES = {"DI Yogyakarta": {"Yogyakarta"}, "Jakarta": {"DKI Jakarta"},
+           "Bangka Belitung Islands": {"Bangka Belitung"}, "South West Papua": {"Southwest Papua"},
+           "Riau Islands": {"Riau Island"}, "South East Sulawesi": {"Southeast Sulawesi"},
+           "Papua Mountains": {"Papua Mountain"}}
+_CANON = {**{p: p for p in PROVINCES}, **{a: p for p, al in ALIASES.items() for a in al}}
+_REGENCY = r"\s*(Regency|Municipality|City)$"
+
+
+def _province(name) -> str | None:
+    """Catalog name of a province, or None. Accepts the alias spellings and a wrongly
+    appended 'Regency'/'Municipality' (e.g. 'Bangka Belitung Regency')."""
+    if not isinstance(name, str):
+        return None
+    return _CANON.get(name.strip()) or _CANON.get(re.sub(_REGENCY, "", name.strip()))
 
 
 # --------------------------------------------------------------------------- parsing
@@ -95,8 +117,9 @@ def _freq_code(s: str | None) -> str:
 
 def read_export(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Parse one wide series export -> (meta rows, long observations)."""
-    ws = openpyxl.load_workbook(path, read_only=True, data_only=True).active
-    rows = list(ws.iter_rows(values_only=True))
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    rows = list(wb.active.iter_rows(values_only=True))
+    wb.close()  # read-only mode keeps the file open until closed
     labels = [r[0] for r in rows]
     first_data = next(i for i, v in enumerate(labels) if isinstance(v, dt.datetime))
     ncol = len(rows[0])
@@ -119,6 +142,9 @@ def read_export(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
             if v is not None and v != "":
                 records.append((meta.at[j, "src_id"], d, float(v)))
     obs = pd.DataFrame(records, columns=["src_id", "date", "value"])
+    # some exports have blank separator columns between series blocks: drop them
+    meta = meta[meta["src_id"].notna()].reset_index(drop=True)
+    obs = obs[obs["src_id"].notna()]
     obs["last_update"] = obs["src_id"].map(dict(zip(meta.src_id, meta.last_update)))
     return meta, obs
 
@@ -126,24 +152,36 @@ def read_export(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
 def tag(meta: pd.DataFrame) -> pd.DataFrame:
     """Add analysis-friendly tags parsed from the series name and metadata."""
     m = meta.copy()
-    segs = m["name"].fillna("").str.split(":").apply(lambda xs: [x.strip() for x in xs])
+    # "(DC)" marks a discontinued series: it stays in the name but not in the topic
+    segs = (m["name"].fillna("").str.replace(r"^\(DC\)\s*", "", regex=True)
+            .str.split(":").apply(lambda xs: [x.strip() for x in xs]))
     m["topic"] = segs.str[0].map(TOPICS).fillna(segs.str[0])
     m["freq"] = m["frequency"].map(_freq_code)
 
     def region_and_level(row, parts):
-        sub = row.subnational
-        idx = next((i for i, p in enumerate(parts) if re.search(r"(Regency|Municipality|City)$", p)), None)
-        if idx:  # "...: Aceh: Aceh Besar Regency" -> province is the segment before
-            return parts[idx - 1], parts[idx], "regency"
+        sub = row.subnational if isinstance(row.subnational, str) and row.subnational.strip() else None
+        idx = max((i for i, p in enumerate(parts) if i and re.search(_REGENCY, p)), default=None)
+        if idx:
+            # "...: Aceh: Aceh Besar Regency" -> province is the segment before
+            prov = parts[idx - 1]
+            return _province(prov) or prov, parts[idx], "regency", parts[idx]
+        if sub in ISLAND_GROUPS and not _province(sub):  # e.g. "Number of Poor People: Bali and Nusa Tenggara"
+            return None, None, "island_group", sub
+        if sub and not _province(sub):
+            # regency named without a suffix: "...: South Sumatera: Ogan Komering Ilir"
+            prov = next((_province(p) for p in parts[1:] if _province(p)), None)
+            if prov:
+                return prov, sub, "regency", sub
         if sub:
-            return sub, None, "province"
-        return None, None, "national"
+            prov = _province(sub) or sub
+            return prov, None, "province", prov
+        return None, None, "national", row.country
 
     rl = [region_and_level(r, p) for r, p in zip(m.itertuples(), segs)]
     m["province"] = [x[0] for x in rl]
     m["regency"] = [x[1] for x in rl]
     m["level"] = [x[2] for x in rl]
-    m["region"] = m["regency"].fillna(m["province"]).fillna(m["country"])
+    m["region"] = [x[3] for x in rl]
 
     # GDP price basis
     m["basis"] = None
@@ -153,11 +191,10 @@ def tag(meta: pd.DataFrame) -> pd.DataFrame:
     # concept = name minus topic, presentation tokens and geography -> comparable across regions
     def concept(parts, row):
         drop = NOISE_SEGMENTS | ISLAND_GROUPS | {row.province, row.regency, row.country}
-        drop |= {ALIASES.get(row.province)}
-        body = [p for p in parts[1:] if p and p not in drop]
+        body = [p for p in parts[1:] if p and p not in drop and not (row.province and _province(p) == row.province)]
         if row.topic == "GDP" and body[:1] == ["SNA 2008"]:
             body = body[1:]
-        if row.topic == "Poverty" and body:
+        if row.topic in ("Poverty", "Inequality") and body:
             body = [parts[0]] + body
         return ": ".join(body) if body else parts[0]
 
@@ -236,9 +273,16 @@ def ingest(inbox: Path = INBOX, out: Path = WH, verbose: bool = True) -> None:
     for c in ("basis", "province", "regency"):
         meta[c] = meta[c].astype("string")
 
+    _save(meta, obs, out)
+    pd.DataFrame(log).to_csv(out / "ingest_log.csv", index=False)
+    if verbose:
+        print(f"\n{len(files)} files -> {len(meta):,} unique series, {len(obs):,} observations")
+        print(f"written to {out}")
+
+
+def _save(meta: pd.DataFrame, obs: pd.DataFrame, out: Path) -> None:
     meta.to_parquet(out / "catalog.parquet", index=False)
     obs.to_parquet(out / "obs.parquet", index=False)
-    pd.DataFrame(log).to_csv(out / "ingest_log.csv", index=False)
     try:
         with pd.ExcelWriter(out / "catalog.xlsx") as xw:
             meta.to_excel(xw, sheet_name="catalog", index=False)
@@ -247,9 +291,58 @@ def ingest(inbox: Path = INBOX, out: Path = WH, verbose: bool = True) -> None:
             ws.freeze_panes(1, 2)
     except PermissionError:
         print("  (catalog.xlsx is open in Excel - skipped writing it)")
+
+
+def add(path: Path, out: Path = WH, verbose: bool = True) -> None:
+    """Merge one export into the committed warehouse, without needing the other raw exports.
+
+    Series are matched on series_id (built from name, frequency and unit). For a series
+    already in the warehouse, observations are unioned; on a date present in both, the
+    version with the later 'Last Update Time' wins, and its metadata is kept.
+    """
+    import shutil
+    import tempfile
+    path = Path(path)
+    with tempfile.TemporaryDirectory() as tmp:
+        inbox, wh_new = Path(tmp, "in"), Path(tmp, "wh")
+        inbox.mkdir()
+        shutil.copy2(path, inbox / path.name)
+        ingest(inbox, wh_new, verbose=False)
+        new_cat = pd.read_parquet(wh_new / "catalog.parquet")
+        new_obs = pd.read_parquet(wh_new / "obs.parquet")
+    old_cat = pd.read_parquet(out / "catalog.parquet")
+    old_obs = pd.read_parquet(out / "obs.parquet")
+
+    # newest metadata per series; ties go to the new file
+    cat = pd.concat([old_cat.assign(_new=0), new_cat.assign(_new=1)], ignore_index=True)
+    cat["last_update"] = pd.to_datetime(cat["last_update"])
+    cat = cat.sort_values(["series_id", "last_update", "_new"]).groupby("series_id").tail(1)
+    winner = dict(zip(cat.series_id, cat._new))
+
+    # observations: union; on a shared date keep the value from the winning version
+    obs = pd.concat([old_obs.assign(_new=0), new_obs.assign(_new=1)], ignore_index=True)
+    obs["_win"] = obs["_new"] == obs["series_id"].map(winner)
+    obs = (obs.sort_values("_win").drop_duplicates(["series_id", "date"], keep="last")
+              [["series_id", "date", "value"]].sort_values(["series_id", "date"]).reset_index(drop=True))
+
+    cov = obs.groupby("series_id")["date"].agg(first_obs="min", last_obs="max", n_obs="size")
+    cat = cat.drop(columns=["first_obs", "last_obs", "n_obs", "_new"]).join(cov, on="series_id")
+    cat["n_obs"] = cat["n_obs"].fillna(0).astype(int)
+    cat = cat[old_cat.columns].sort_values(["topic", "freq", "level", "region", "concept"]).reset_index(drop=True)
+    for c in ("basis", "province", "regency"):
+        cat[c] = cat[c].astype("string")
+    _save(cat, obs, out)
+
+    log = out / "ingest_log.csv"
+    pd.DataFrame([{"file": path.name, "sha1": _sha1(path), "series": len(new_cat),
+                   "observations": len(new_obs), "ingested_at": dt.datetime.now()}]
+                 ).to_csv(log, index=False, mode="a", header=not log.exists())
     if verbose:
-        print(f"\n{len(files)} files -> {len(meta):,} unique series, {len(obs):,} observations")
-        print(f"written to {out}")
+        n_added = (~new_cat.series_id.isin(old_cat.series_id)).sum()
+        print(f"  {path.name}: {len(new_cat):,} series ({n_added:,} new, "
+              f"{len(new_cat) - n_added:,} already in the warehouse)")
+        print(f"warehouse: {len(old_cat):,} -> {len(cat):,} series, "
+              f"{len(old_obs):,} -> {len(obs):,} observations")
 
 
 # --------------------------------------------------------------------------- query
@@ -343,6 +436,9 @@ if __name__ == "__main__":
     cmd, *args = sys.argv[1:] or ["help"]
     if cmd == "ingest":
         ingest()
+    elif cmd == "add":
+        for f in args:
+            add(Path(f))
     elif cmd == "search":
         r = load().search(" ".join(args))
         print(r[["series_id", "topic", "freq", "basis", "region", "unit", "concept"]].to_string(index=False))

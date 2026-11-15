@@ -1,7 +1,7 @@
 # Indonesia economic data
 
-A compiled, analysis-ready set of about 10,300 Indonesian statistical series (GDP/GRDP, CPI,
-labour force, wages, poverty), with a small Python library to search and reshape them.
+A compiled, analysis-ready set of about 12,600 Indonesian statistical series (GDP/GRDP, CPI,
+labour force, wages, poverty, inequality), with a small Python library to search and reshape them.
 The underlying statistics are published by **BPS (Statistics Indonesia)** and compiled here.
 
 ```
@@ -21,7 +21,8 @@ download/           raw .xlsx exports (local only, not in git)
 | Wages | ~1,100 | national by industry/sex/area; province; informal wages for ~310 regencies |
 | CPI (2022=100) | ~500 | national and province, monthly, 2022 to Aug 2026 |
 | Labour | ~500 | labour force by education, hours, industry, status; formal/informal by province |
-| Poverty | ~290 | poverty rate, poor people, poverty line, P1/P2 by province; 98 regencies |
+| Poverty | ~2,300 | poverty rate, poor people, poverty line, P1/P2; national, island groups and provinces (half-yearly Mar/Sep and annual); about 510 regencies (annual) |
+| Inequality | 234 | Gini coefficient, total/urban/rural, national and 38 provinces, half-yearly (Mar/Sep) and annual, from 2005 |
 
 ## Quick start
 ```bash
@@ -45,13 +46,18 @@ Rebuilding needs the raw series exports, which are not in the repo.
    files disagree on a date, the more recently updated file wins.
 3. Browse `warehouse/catalog.xlsx`, or search from Python or the command line.
 
+To add one new export without the other raw files (for example on a fresh clone), use
+`python idstats.py add path/to/file.xlsx`. It merges the file into the committed `warehouse/`:
+new series are appended, and for a series already there the observations are combined, with
+the more recently updated version winning on dates present in both.
+
 ## Catalog tags
 | column | meaning |
 |---|---|
-| `topic` | GDP, CPI, Labour, Wages, Poverty |
+| `topic` | GDP, CPI, Labour, Wages, Poverty, Inequality |
 | `concept` | the series name with topic, geography and presentation tokens removed, so it is comparable across regions (e.g. `GFCF: Buildings`) |
-| `level` / `region` / `province` / `regency` | national, province or regency |
-| `freq` | M, Q, H (half-yearly Feb/Aug), A |
+| `level` / `region` / `province` / `regency` | national, island_group, province or regency |
+| `freq` | M, Q, H (half-yearly: Feb/Aug for labour, Mar/Sep for poverty and Gini), A |
 | `basis` | GDP only: `current` or `constant_2010` |
 
 ## Python
@@ -63,6 +69,7 @@ db.concepts("GDP", freq="Q", level="province")      # comparable concepts
 db.search("household", topic="GDP", freq="Q", level="national")
 db.panel("GDP", "Gross Domestic Product", freq="A", basis="constant_2010")  # date x province
 db.panel("CPI", "Health", freq="M")
+db.panel("Inequality", "Gini Coefficient Index", freq="H")  # Gini, date x province
 db.get(["Monthly Average Wage"])                     # series ids or exact names -> wide
 db.long(db.search(topic="CPI", level="province"))   # tidy long table + metadata
 ```
@@ -71,4 +78,7 @@ db.long(db.search(topic="CPI", level="province"))   # tidy long table + metadata
 - Units differ within a topic: quarterly provincial GDP is in **IDR mn**, but national GDP is in IDR bn.
   Check the `unit` column before you combine series.
 - Dates mark the month the period ends (for example, Q1 is `2010-03-01`).
-- 44 series come with no observations (mostly new Papua provinces and casual-worker splits). `n_obs = 0`.
+- Annual poverty and Gini series dated `2026-12-01` already hold a 2026 value, which comes from the
+  March 2026 survey. Use the half-yearly (`H`) series when the survey round matters.
+- The Gini coefficient is stored as a ratio (for example 0.38), although its `unit` column says `%`.
+- 46 series come with no observations (mostly new Papua provinces and casual-worker splits). `n_obs = 0`.
