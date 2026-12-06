@@ -18,9 +18,9 @@ download/           raw .xlsx exports (local only, not in git)
 | Topic | Series | Coverage |
 |---|---|---|
 | GDP / GRDP (SNA 2008) | ~11,400 | national + 38 provinces, annual/quarterly, current and constant 2010 prices, 2008 to Q3 2026; GRDP by industry for 99 cities (kota), annual 2010 to 2025 |
-| Wages | ~1,100 | national by industry/sex/area; province; informal wages for ~310 regencies |
-| CPI (2022=100) | ~500 | national and province, monthly, 2022 to Aug 2026 |
-| Labour | ~500 | labour force by education, hours, industry, status; formal/informal by province |
+| Wages | ~1,100 | national by industry/sex/area; province (half-yearly to Aug 2026); informal wages for ~310 regencies |
+| CPI (2022=100) | ~500 | national and province, monthly, 2022 to Nov 2026 |
+| Labour | ~500 | labour force by education, hours, industry, status; formal/informal by province; to Aug 2026 |
 | Poverty | ~2,300 | poverty rate, poor people, poverty line, P1/P2; national, island groups and provinces (half-yearly Mar/Sep and annual); about 510 regencies (annual) |
 | Inequality | 234 | Gini coefficient, total/urban/rural, national and 38 provinces, half-yearly (Mar/Sep) and annual, from 2005 |
 
