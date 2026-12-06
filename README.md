@@ -1,8 +1,9 @@
 # Indonesia economic data
 
-A compiled, analysis-ready set of about 16,100 Indonesian statistical series (GDP/GRDP, CPI,
-labour force, wages, poverty, inequality), with a small Python library to search and reshape them.
-The underlying statistics are published by **BPS (Statistics Indonesia)** and compiled here.
+A compiled, analysis-ready set of about 16,600 Indonesian statistical series (GDP/GRDP, CPI,
+labour force, wages, poverty, inequality, investment), with a small Python library to search and reshape them.
+The underlying statistics are published by **BPS (Statistics Indonesia)** and, for investment,
+by the **Ministry of Investment (BKPM)**, and compiled here.
 
 ```
 warehouse/          compiled data (committed)
@@ -23,6 +24,7 @@ download/           raw .xlsx exports (local only, not in git)
 | Labour | ~500 | labour force by education, hours, industry, status; formal/informal by province; to Aug 2026 |
 | Poverty | ~2,300 | poverty rate, poor people, poverty line, P1/P2; national, island groups and provinces (half-yearly Mar/Sep and annual); about 510 regencies (annual) |
 | Inequality | 234 | Gini coefficient, total/urban/rural, national and 38 provinces, half-yearly (Mar/Sep) and annual, from 2005 |
+| Investment | 433 | BKPM investment realization, foreign (USD mn) and domestic (IDR bn): by sector (KBLI 2020 detail) and by province (38) and island group; quarterly to Q3 2026, annual to 2025 |
 
 ## Quick start
 ```bash
@@ -56,7 +58,7 @@ the more recently updated version winning on dates present in both.
 ## Catalog tags
 | column | meaning |
 |---|---|
-| `topic` | GDP, CPI, Labour, Wages, Poverty, Inequality |
+| `topic` | GDP, CPI, Labour, Wages, Poverty, Inequality, Investment |
 | `concept` | the series name with topic, geography and presentation tokens removed, so it is comparable across regions (e.g. `GFCF: Buildings`) |
 | `level` / `region` / `province` / `regency` | national, island_group, province or regency |
 | `freq` | M, Q, H (half-yearly: Feb/Aug for labour, Mar/Sep for poverty and Gini), A |
@@ -72,6 +74,7 @@ db.search("household", topic="GDP", freq="Q", level="national")
 db.panel("GDP", "Gross Domestic Product", freq="A", basis="constant_2010")  # date x province
 db.panel("CPI", "Health", freq="M")
 db.panel("Inequality", "Gini Coefficient Index", freq="H")  # Gini, date x province
+db.panel("Investment", "Foreign", freq="Q")          # FDI realization, date x province
 db.get(["Monthly Average Wage"])                     # series ids or exact names -> wide
 db.long(db.search(topic="CPI", level="province"))   # tidy long table + metadata
 ```
@@ -79,6 +82,8 @@ db.long(db.search(topic="CPI", level="province"))   # tidy long table + metadata
 ## Things to watch
 - Units differ within a topic: quarterly provincial GDP is in **IDR mn**, but national GDP is in IDR bn.
   Check the `unit` column before you combine series.
+- Investment realization covers approved (licensed) projects and excludes oil and gas upstream and the financial
+  sector, so it is not the same as FDI in the balance of payments or GFCF in the national accounts.
 - Dates mark the month the period ends (for example, Q1 is `2010-03-01`).
 - Annual poverty and Gini series dated `2026-12-01` already hold a 2026 value, which comes from the
   March 2026 survey. Use the half-yearly (`H`) series when the survey round matters.

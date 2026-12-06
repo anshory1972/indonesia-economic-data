@@ -72,13 +72,15 @@ TOPICS = {
     "Poverty Severity Index": "Poverty",
     "Average Monthly Poverty Line per Capita": "Poverty",
     "Gini Coefficient Index": "Inequality",
+    "Investment Realization": "Investment",
 }
 
 # name segments that describe presentation, not the concept
 NOISE_SEGMENTS = {"SNA 2008", "2010p", "Annual", "Quarterly", "Monthly",
                   "Semiannually", "Half-yearly"}
 ISLAND_GROUPS = {"Sumatera", "Java", "Kalimantan", "Sulawesi", "Bali and Nusa Tenggara",
-                 "Bali & Nusa Tenggara", "Nusa Tenggara", "Maluku", "Maluku and Papua", "Maluku & Papua"}
+                 "Bali & Nusa Tenggara", "Nusa Tenggara", "Maluku", "Maluku and Papua", "Maluku & Papua",
+                 "BNT", "Bali and Nusa Tenggara (BNT)"}
 # province names as used in the catalog (the Subnational field of the GDP exports)
 PROVINCES = {"Aceh", "Bali", "Bangka Belitung Islands", "Banten", "Bengkulu", "Central Java",
              "Central Kalimantan", "Central Papua", "Central Sulawesi", "DI Yogyakarta", "East Java",
@@ -91,7 +93,7 @@ PROVINCES = {"Aceh", "Bali", "Bangka Belitung Islands", "Banten", "Bengkulu", "C
 ALIASES = {"DI Yogyakarta": {"Yogyakarta"}, "Jakarta": {"DKI Jakarta"},
            "Bangka Belitung Islands": {"Bangka Belitung"}, "South West Papua": {"Southwest Papua"},
            "Riau Islands": {"Riau Island"}, "South East Sulawesi": {"Southeast Sulawesi"},
-           "Papua Mountains": {"Papua Mountain"}}
+           "Papua Mountains": {"Papua Mountain", "Highland Papua"}}
 _CANON = {**{p: p for p in PROVINCES}, **{a: p for p, al in ALIASES.items() for a in al}}
 _REGENCY = r"\s*(Regency|Municipality|City)$"
 
@@ -160,6 +162,14 @@ def tag(meta: pd.DataFrame) -> pd.DataFrame:
 
     def region_and_level(row, parts):
         sub = row.subnational if isinstance(row.subnational, str) and row.subnational.strip() else None
+        if row.topic == "Investment" and len(parts) >= 3 and parts[1] in ("Foreign", "Domestic"):
+            # geography is in the name: "...: Foreign: Maluku" (island group), "...: Foreign: Maluku: Maluku"
+            # (province), "...: Foreign: Annual: Maluku" (province); the Subnational field cannot tell these apart
+            if len(parts) == 3 and (parts[2] in ISLAND_GROUPS or parts[2] in ("Papua", "Maluku")):
+                return None, None, "island_group", parts[2]
+            last = _province(parts[-1])
+            if len(parts) == 4 and last:
+                return last, None, "province", last
         idx = max((i for i, p in enumerate(parts) if i and re.search(_REGENCY, p)), default=None)
         if idx:
             # "...: Aceh: Aceh Besar Regency" -> province is the segment before
