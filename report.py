@@ -26,7 +26,9 @@ N_PROV = 38
 
 # (label, filter, months between periods, days from period end to publication)
 DATASETS = [
-    ("CPI, monthly (national, provinces)",       dict(topic="CPI", freq="M"),                    1,   1),
+    ("CPI, monthly (national)",                  dict(topic="CPI", freq="M", level="national"),  1,   1),
+    ("CPI, monthly (provinces)",                 dict(topic="CPI", freq="M", level="province"),  1,   1),
+    ("CPI, monthly (cities, active series)",     dict(topic="CPI", freq="M", level="city", status="Active"), 1, 1),
     ("GDP, quarterly (national)",                dict(topic="GDP", freq="Q", level="national"),  3,  36),
     ("GRDP, quarterly (provinces)",              dict(topic="GDP", freq="Q", level="province"),  3,  36),
     ("GDP, annual (national)",                   dict(topic="GDP", freq="A", level="national"), 12,  36),
@@ -44,6 +46,16 @@ DATASETS = [
     ("Poverty, half-yearly (Mar/Sep)",           dict(topic="Poverty", freq="H"),                6, 107),
     ("Poverty, annual (regencies)",              dict(topic="Poverty", freq="A", level="regency"),12, 31),
     ("Gini, half-yearly (Mar/Sep)",              dict(topic="Inequality", freq="H"),             6, 107),
+    ("Population (BPS projections to 2050)",     dict(topic="Population", freq="A", level="province"), 12, 180),
+    ("Household spending per capita (Susenas)",  dict(topic="Spending", freq="A"),               12, 180),
+    ("Regional government finance, annual",      dict(topic="Regional finance", freq="A"),      12, 270),
+    ("Bank loans and deposits, monthly",         dict(topic="Banking", freq="M"),                1,  45),
+    ("Exports/imports by province, monthly",     dict(topic="Trade", freq="M"),                  1,  45),
+    ("Farmers' terms of trade, monthly",         dict(topic="Terms of trade", freq="M"),         1,   5),
+    ("Interest and exchange rates, monthly",     dict(topic="Monetary", freq="M", status="Active"), 1, 5),
+    ("Balance of payments, quarterly",           dict(topic="BoP", freq="Q"),                    3,  50),
+    ("Central government budget, monthly",       dict(topic="Fiscal", freq="M", status="Active"), 1, 30),
+    ("Sector output, monthly",                   dict(topic="Sector output", freq="M", status="Active"), 1, 45),
 ]
 
 
@@ -70,7 +82,7 @@ def month_end(d: pd.Timestamp) -> pd.Timestamp:
 def select(cat: pd.DataFrame, f: dict) -> pd.DataFrame:
     m = pd.Series(True, index=cat.index)
     for k, v in f.items():
-        m &= cat[k] == v
+        m &= v(cat[k]) if callable(v) else cat[k] == v
     return cat[m & (cat.n_obs > 0)]
 
 
@@ -99,6 +111,10 @@ HEADLINES = [
     ("Average net wage, quarterly", "Average Monthly Net Wage: Quarterly", "Q"),
     ("FDI realization (USD mn)", "Investment Realization: Foreign: USD", "Q"),
     ("Domestic investment realization (IDR bn)", "Investment Realization: Domestic: Value", "Q"),
+    ("BI policy rate (month end)", "Policy Rate: Month End: Indonesia: BI-Rate", "M"),
+    ("Current account (BPM6)", "Balance of Payments: IMF BPM6: Current Account", "Q"),
+    ("Industrial production index (2010=100)", "Industrial Production Index (IPI): 2010=100", "M"),
+    ("Foreign visitor arrivals", "Visitors Arrivals: Total", "M"),
 ]
 
 
@@ -272,8 +288,8 @@ def chart(ds: pd.DataFrame, today: pd.Timestamp, path: Path) -> None:
         ax.text(max(r.latest, today) + pd.Timedelta(days=80), i, r.latest_txt + ("  update due" if r.stale else ""),
                 va="center", fontsize=8, color=ink2)
         if r["first"] < start:
-            ax.text(start - pd.Timedelta(days=60), i, f"from {r['first']:%Y}", va="center",
-                    ha="right", fontsize=7, color=ink2)
+            ax.text(start + pd.Timedelta(days=60), i, f"from {r['first']:%Y}", va="center",
+                    ha="left", fontsize=7, color="white")
     ax.axvline(today, color=ink, lw=1)
     ax.text(today, len(d) - 0.4, " today", fontsize=8, color=ink, va="bottom")
     ax.set_yticks(range(len(d)), d.label, fontsize=8.5, color=ink)

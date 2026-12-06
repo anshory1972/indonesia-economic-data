@@ -79,8 +79,16 @@ TOPICS = {
     "Expatriate Workers": "Labour",
     "Labor Force": "Labour",
     "Dismissal": "Labour",
+    "LabourForce": "Labour",
+    "Registered Vacancies": "Labour",
     "Average Monthly Net Wage": "Wages",
     "Monthly Average Wage": "Wages",
+    "Compensation": "Wages",
+    "Avg Weekly Hour Worked": "Wages",
+    "Average Weekly Hour Worked": "Wages",
+    "Monthly Minimum Wage": "Wages",
+    "Monthly Net Wage": "Wages",
+    "Wages": "Wages",
     "Percentage of Poor People": "Poverty",
     "Number of Poor People": "Poverty",
     "Poverty Gap Index": "Poverty",
@@ -88,7 +96,70 @@ TOPICS = {
     "Poverty Severity Index": "Poverty",
     "Average Monthly Poverty Line per Capita": "Poverty",
     "Gini Coefficient Index": "Inequality",
+    "Export": "Trade",
+    "Import": "Trade",
+    "Loans": "Banking",
+    "Commercial Banks": "Banking",
+    "Commercial & Rural Banks": "Banking",
+    "Commercial Banks Loans": "Banking",
+    "Non Performing Loan": "Banking",
+    "Actual Receipt": "Regional finance",
+    "Actual Expenditure": "Regional finance",
+    "Actual Financing": "Regional finance",
+    "Actual Receipt and Expenditure": "Regional finance",
+    "Actual Municipality Receipt": "Regional finance",
+    "Actual Municipality Expenditure": "Regional finance",
+    "Expenditure Receipt": "Regional finance",
+    "DC)Actual Receipt": "Regional finance",
+    "Average Monthly Expenditure per Capita": "Spending",
+    "verage Monthly Expenditure per Capita": "Spending",  # sic, one series in the source
+    "BPS Projection": "Population",
+    "Working Population": "Population",
+    "Population Density": "Population",
+    "Life Expectancy at Birth": "Population",
+    "Dependency Ratio": "Population",
+    "Total Fertility Rate": "Population",
+    "Population": "Population",
     "Investment Realization": "Investment",
+    "Bank Indonesia": "Monetary",
+    "Bank of Indonesia": "Monetary",
+    "Policy Rate": "Monetary",
+    "Base Lending Rate": "Monetary",
+    "Interbank Call Money": "Monetary",
+    "Interbank Call Money Rate": "Monetary",
+    "Saving Rate": "Monetary",
+    "Time Deposit Rate": "Monetary",
+    "Foreign Exchange Rate": "Monetary",
+    "BoP": "BoP",
+    "Balance of Payments": "BoP",
+    "Government Budget Balance": "Fiscal",
+    "Government Deficit or Surplus": "Fiscal",
+    "Government Expenditure": "Fiscal",
+    "Government Expenditures": "Fiscal",
+    "Government Financing": "Fiscal",
+    "Government Revenue": "Fiscal",
+    "Government Revenue & Grant": "Fiscal",
+    "Government Revenue and Grant": "Fiscal",
+    "Government Surplus (Deficit)": "Fiscal",
+    "Government Surplus (Deficit) to GDP": "Fiscal",
+    "Govt Expenditure": "Fiscal",
+    "Govt Expenditure; Routine": "Fiscal",
+    "Govt Financing": "Fiscal",
+    "Govt Revenue": "Fiscal",
+    "Financing": "Fiscal",
+    "Net Budget Financing (SILPA)": "Fiscal",
+    "IPI": "Sector output",
+    "Industrial Production Index (IPI)": "Sector output",
+    "Electricity": "Sector output",
+    "Electricity Produced": "Sector output",
+    "Electricity Supply": "Sector output",
+    "Agricultural Production": "Sector output",
+    "Agriculture Production": "Sector output",
+    "Visitors Arrivals": "Sector output",
+    "Farmer's Term of Trade Index": "Terms of trade",
+    "Farmer's Terms of Trade Index": "Terms of trade",
+    "Farmer's Household Term of Trade Index": "Terms of trade",
+    "Fisherman & Fish Farmer Terms of Trade Index": "Terms of trade",
 }
 
 # name segments that describe presentation, not the concept
@@ -106,8 +177,8 @@ PROVINCES = {"Aceh", "Bali", "Bangka Belitung Islands", "Banten", "Bengkulu", "C
              "South Papua", "South Sulawesi", "South Sumatera", "South West Papua", "West Java",
              "West Kalimantan", "West Nusa Tenggara", "West Papua", "West Sulawesi", "West Sumatera"}
 # other spellings of a province found in series names or in the Subnational field
-ALIASES = {"DI Yogyakarta": {"Yogyakarta"}, "Jakarta": {"DKI Jakarta"},
-           "Bangka Belitung Islands": {"Bangka Belitung"}, "South West Papua": {"Southwest Papua"},
+ALIASES = {"DI Yogyakarta": {"Yogyakarta"}, "Jakarta": {"DKI Jakarta", "DK Jakarta"},
+           "Bangka Belitung Islands": {"Bangka Belitung", "Bangka Regency Belitung"}, "South West Papua": {"Southwest Papua"},
            "Riau Islands": {"Riau Island"}, "South East Sulawesi": {"Southeast Sulawesi"},
            "Papua Mountains": {"Papua Mountain", "Highland Papua"}}
 _CANON = {**{p: p for p in PROVINCES}, **{a: p for p, al in ALIASES.items() for a in al}}
@@ -120,6 +191,26 @@ def _province(name) -> str | None:
     if not isinstance(name, str):
         return None
     return _CANON.get(name.strip()) or _CANON.get(re.sub(_REGENCY, "", name.strip()))
+
+
+# regencies whose province is wrong in the source names (regional finance tables put these
+# North/Central Sulawesi regencies under South East Sulawesi or Papua)
+REGENCY_PROVINCE_FIX = {r: "North Sulawesi" for r in (
+    "Minahasa Regency", "North Minahasa Regency", "South Minahasa Regency", "Sangihe Islands Regency",
+    "Talaud Islands Regency", "North Bolaang Mongondow Regency")}
+REGENCY_PROVINCE_FIX["Parigi Moutong Regency"] = "Central Sulawesi"
+
+
+def _cpi_cities() -> dict:
+    """BPS CPI cities, keyed by the Subnational field: (city label, regency it lies in, province)."""
+    f = ROOT / "external" / "cpi_cities.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f).astype(object).where(lambda x: x.notna(), None)
+    return {r.subnational: (r.city, r.regency, r.province) for r in d.itertuples()}
+
+
+CPI_CITIES = _cpi_cities()
 
 
 # --------------------------------------------------------------------------- parsing
@@ -171,7 +262,7 @@ def tag(meta: pd.DataFrame) -> pd.DataFrame:
     """Add analysis-friendly tags parsed from the series name and metadata."""
     m = meta.copy()
     # "(DC)" marks a discontinued series: it stays in the name but not in the topic
-    segs = (m["name"].fillna("").str.replace(r"^\(DC\)\s*", "", regex=True)
+    segs = (m["name"].fillna("").str.replace(r"^(?:\(DC\)\s*)+", "", regex=True)
             .str.split(":").apply(lambda xs: [x.strip() for x in xs]))
     m["topic"] = segs.str[0].map(TOPICS).fillna(segs.str[0])
     m["freq"] = m["frequency"].map(_freq_code)
@@ -186,11 +277,18 @@ def tag(meta: pd.DataFrame) -> pd.DataFrame:
             last = _province(parts[-1])
             if len(parts) == 4 and last:
                 return last, None, "province", last
+        if row.topic == "CPI" and sub in CPI_CITIES:
+            # BPS CPI cities: "Consumer Price Index: Sintang: ..." (Subnational holds the regency it sits in)
+            city, reg, prov = CPI_CITIES[sub]
+            return prov, reg, "city", city
         idx = max((i for i, p in enumerate(parts) if i and re.search(_REGENCY, p)), default=None)
         if idx:
-            # "...: Aceh: Aceh Besar Regency" -> province is the segment before
-            prov = parts[idx - 1]
-            return _province(prov) or prov, parts[idx], "regency", parts[idx]
+            # "...: Aceh: Aceh Besar Regency" -> province is the nearest province segment before it
+            # (other segments can sit between: "...: North Sulawesi: Agriculture: Bitung Municipality")
+            reg = parts[idx]
+            prov = next((_province(p) for p in reversed(parts[1:idx]) if _province(p)), None)
+            prov = REGENCY_PROVINCE_FIX.get(reg, prov)
+            return prov, reg, "regency", reg
         last = _province(parts[-1]) if len(parts) > 1 else None
         if sub in ISLAND_GROUPS and last and parts[-1] != sub:
             # Subnational gives the island group but the name ends in a province ("...: 15-24 Years: Bali")
@@ -222,6 +320,11 @@ def tag(meta: pd.DataFrame) -> pd.DataFrame:
 
     # concept = name minus topic, presentation tokens and geography -> comparable across regions
     def concept(parts, row):
+        if row.level == "city":
+            # "Consumer Price Index: [44 Cities, ...:] <city>[: item]" -> item, or "General" for the headline
+            body = [p for p in parts[1:] if not re.match(r"\d+ Cities", p)][1:]
+            body = [p for p in body if p != row.region]
+            return ": ".join(body) if body else "General"
         drop = NOISE_SEGMENTS | ISLAND_GROUPS | {row.province, row.regency, row.country}
         body = [p for p in parts[1:] if p and p not in drop and not (row.province and _province(p) == row.province)]
         if row.topic == "GDP" and body[:1] == ["SNA 2008"]:
