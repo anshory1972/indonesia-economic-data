@@ -49,7 +49,7 @@ MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 def period(d: pd.Timestamp, step: int) -> str:
     if step == 12:
         return str(d.year)
-    if step == 3:
+    if step == 3 and d.month % 3 == 0:
         return f"Q{(d.month - 1) // 3 + 1} {d.year}"
     return f"{MONTHS[d.month - 1]} {d.year}"
 
@@ -63,6 +63,31 @@ def select(cat: pd.DataFrame, f: dict) -> pd.DataFrame:
     for k, v in f.items():
         m &= cat[k] == v
     return cat[m & (cat.n_obs > 0)]
+
+
+def lengths(c: pd.DataFrame, step: int) -> pd.DataFrame:
+    """Per series: span in years (first to last period, inclusive) and whether any period is missing."""
+    if step == 12:
+        periods = c.last_obs.dt.year - c.first_obs.dt.year + 1
+    else:
+        months = (c.last_obs.dt.year - c.first_obs.dt.year) * 12 + c.last_obs.dt.month - c.first_obs.dt.month
+        periods = months // step + 1
+    return pd.DataFrame({"years": periods * step / 12, "periods": periods, "n_obs": c.n_obs,
+                         "gaps": c.n_obs < periods}, index=c.index)
+
+
+# headline series: (label, exact name, freq)
+HEADLINES = [
+    ("Real GDP (2010 prices), quarterly", "Gross Domestic Product: SNA 2008: 2010p", "Q"),
+    ("Real GDP (2010 prices), annual", "Gross Domestic Product: SNA 2008: 2010p: Annual", "A"),
+    ("Consumer price index", "Consumer Price Index", "M"),
+    ("Poverty rate (March)", "Percentage of Poor People: Indonesia", "A"),
+    ("Gini coefficient, half-yearly", "Gini Coefficient Index: Indonesia", "H"),
+    ("Average net wage, half-yearly", "Average Monthly Net Wage: Semiannually", "H"),
+    ("Average net wage, quarterly", "Average Monthly Net Wage: Quarterly", "Q"),
+    ("FDI realization (USD mn)", "Investment Realization: Foreign: USD", "Q"),
+    ("Domestic investment realization (IDR bn)", "Investment Realization: Domestic: Value", "Q"),
+]
 
 
 def git(*args) -> str:
@@ -86,7 +111,8 @@ def main(today: dt.date | None = None) -> None:
         # annual series are dated inconsistently (Aug or Dec of the same year): compare years
         at = (c.last_obs.dt.year == latest.year) if step == 12 else (c.last_obs == latest)
         provs = c.province.dropna().nunique()
-        rows.append(dict(label=label, n=len(c), first=c.first_obs.min(), latest=latest,
+        ln = lengths(c, step)
+        rows.append(dict(label=label, n=len(c), first=c.first_obs.min(), latest=latest, len=ln,
                          latest_txt=period(latest, step), next_txt=period(nxt, step), due=due,
                          stale=due <= today, at_latest=int(at.sum()), provs=provs,
                          regencies=c.regency.dropna().nunique(), behind=c[~at], step=step))
@@ -94,6 +120,7 @@ def main(today: dt.date | None = None) -> None:
 
     DOCS.mkdir(exist_ok=True)
     chart(ds, today, DOCS / "coverage.png")
+    length_chart(ds, DOCS / "series_length.png")
 
     # ------------------------------------------------------------------ markdown
     n_due = int(ds.stale.sum())
@@ -118,6 +145,36 @@ def main(today: dt.date | None = None) -> None:
         status = "⚠️ Probably out, update" if r.stale else "✅ Up to date"
         L.append(f"| {r.label} | {r.latest_txt} | {r.next_txt} | {r.due:%b %Y} | {status} |")
     L.append("\n![Coverage by dataset](docs/coverage.png)\n")
+
+    L.append("## How long are the series\n")
+    L.append("Length is the span from a series' first to its last period. *Typical* is the median series; "
+             "*Gaps* counts series with missing periods inside that span. Per-series start, end and "
+             "number of observations are in `warehouse/catalog.xlsx` (`first_obs`, `last_obs`, `n_obs`).\n")
+    L.append("| Dataset | Series | Earliest start | Typical length | Shortest – longest | "
+             "Obs per series (typical) | ≥ 10 years | With gaps |")
+    L.append("|---|---:|---|---:|---:|---:|---:|---:|")
+    for r in ds.itertuples():
+        ln, c = r.len, select(cat, next(f for lab, f, _, _ in DATASETS if lab == r.label))
+        med = ln.years.median()
+        span = period(c.first_obs.min(), r.step)
+        L.append(f"| {r.label} | {r.n:,} | {span} | {med:.0f} yrs | "
+                 f"{ln.years.min():.1f} – {ln.years.max():.0f} yrs | {ln.n_obs.median():.0f} | "
+                 f"{(ln.years >= 10).mean():.0%} | {int(ln.gaps.sum()):,} |")
+    L.append("\n![Series length by dataset](docs/series_length.png)\n")
+
+    L.append("### Headline series\n")
+    L.append("| Series | Frequency | From | To | Length | Observations |\n|---|---|---|---|---:|---:|")
+    fq = {"M": ("Monthly", 1), "Q": ("Quarterly", 3), "H": ("Half-yearly", 6), "A": ("Annual", 12)}
+    for lab, name, f in HEADLINES:
+        x = cat[(cat.name == name) & (cat.freq == f) & (cat.n_obs > 0)]
+        if x.empty:
+            continue
+        fname, step = fq[f]
+        yrs = lengths(x.iloc[:1], step).years.iloc[0]
+        x = x.iloc[0]
+        L.append(f"| {lab} | {fname} | {period(x.first_obs, step)} | {period(x.last_obs, step)} | "
+                 f"{yrs:.0f} yrs | {x.n_obs} |")
+    L.append("")
 
     L.append("## Coverage\n")
     L.append("*Complete* is the share of series that reach the latest period. "
@@ -218,6 +275,36 @@ def chart(ds: pd.DataFrame, today: pd.Timestamp, path: Path) -> None:
     ax.tick_params(axis="x", colors=ink2, labelsize=8)
     ax.tick_params(axis="y", length=0)
     ax.set_title("Coverage by dataset: first to latest period", loc="left", fontsize=11, color=ink)
+    fig.tight_layout()
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+
+
+def length_chart(ds: pd.DataFrame, path: Path) -> None:
+    """Range of series lengths per dataset: thin line min-max, bar 25th-75th percentile, tick median."""
+    ink, ink2, grid, blue, pale = "#191919", "#666666", "#e6e6e6", "#257de0", "#9dc8f7"
+    d = ds.iloc[::-1].reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(10, 0.42 * len(d) + 1.5), dpi=150)
+    for i, r in d.iterrows():
+        y = r.len.years
+        q1, med, q3 = y.quantile([0.25, 0.5, 0.75])
+        ax.plot([y.min(), y.max()], [i, i], color=pale, lw=2, solid_capstyle="round", zorder=1)
+        ax.barh(i, max(q3 - q1, 0.15), left=q1, height=0.45, color=blue, edgecolor="none", zorder=2)
+        ax.plot([med, med], [i - 0.3, i + 0.3], color=ink, lw=2, zorder=3)
+        ax.text(y.max() + 0.6, i, f"median {med:.0f} yrs", va="center", fontsize=8, color=ink2)
+    ax.set_yticks(range(len(d)), d.label, fontsize=8.5, color=ink)
+    ax.set_xlabel("Series length, years", fontsize=8.5, color=ink2)
+    ax.set_xlim(0, max(r.len.years.max() for r in d.itertuples()) + 9)
+    ax.set_ylim(-0.6, len(d) - 0.4)
+    ax.grid(axis="x", color=grid, lw=0.8)
+    ax.set_axisbelow(True)
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color(grid)
+    ax.tick_params(axis="x", colors=ink2, labelsize=8)
+    ax.tick_params(axis="y", length=0)
+    ax.set_title("How long the series are: range (light), middle half of series (bar), median (tick)",
+                 loc="left", fontsize=10.5, color=ink)
     fig.tight_layout()
     fig.savefig(path, facecolor="white")
     plt.close(fig)
