@@ -1,0 +1,164 @@
+# Data status
+
+Generated 06 Dec 2026 from commit `3c2fe71 2026-12-06` by `python report.py`.
+
+| | |
+|---|---|
+| Series | 16,553 (42 without observations) |
+| Observations | 397,546 |
+| Topics | CPI, GDP, Inequality, Investment, Labour, Poverty, Wages |
+| Latest source update | 01 Dec 2026 |
+| Freshness | All datasets are up to date. |
+
+## Freshness
+
+Next release dates are estimates from usual publication lags, not an official calendar.
+
+| Dataset | Latest period | Next period | Expected about | Status |
+|---|---|---|---|---|
+| CPI, monthly (national, provinces) | Nov 2026 | Dec 2026 | Jan 2027 | ✅ Up to date |
+| GDP, quarterly (national) | Q3 2026 | Q4 2026 | Feb 2027 | ✅ Up to date |
+| GRDP, quarterly (provinces) | Q3 2026 | Q4 2026 | Feb 2027 | ✅ Up to date |
+| GDP, annual (national) | 2025 | 2026 | Feb 2027 | ✅ Up to date |
+| GRDP, annual (provinces) | 2025 | 2026 | Feb 2027 | ✅ Up to date |
+| GRDP, annual (cities, kota only) | 2025 | 2026 | May 2027 | ✅ Up to date |
+| Investment realization, quarterly | Q3 2026 | Q4 2026 | Jan 2027 | ✅ Up to date |
+| Investment realization, annual | 2025 | 2026 | Jan 2027 | ✅ Up to date |
+| Labour force, half-yearly (Sakernas) | Aug 2026 | Feb 2027 | Jun 2027 | ✅ Up to date |
+| Wages, half-yearly (Sakernas) | Aug 2026 | Feb 2027 | Jun 2027 | ✅ Up to date |
+| Wages, annual (national by industry) | 2025 | 2026 | Apr 2027 | ✅ Up to date |
+| Informal wages, annual (regencies) | 2025 | 2026 | Jun 2027 | ✅ Up to date |
+| Poverty, half-yearly (Mar/Sep) | Mar 2026 | Sep 2026 | Jan 2027 | ✅ Up to date |
+| Poverty, annual (regencies) | 2025 | 2026 | Jan 2027 | ✅ Up to date |
+| Gini, half-yearly (Mar/Sep) | Mar 2026 | Sep 2026 | Jan 2027 | ✅ Up to date |
+
+![Coverage by dataset](docs/coverage.png)
+
+## Coverage
+
+*Complete* is the share of series that reach the latest period. Lower shares usually mean discontinued breakdowns or new provinces with short histories.
+
+| Dataset | Series | From | Provinces | Regencies/cities | Complete |
+|---|---:|---|---:|---:|---:|
+| CPI, monthly (national, provinces) | 516 | Jan 2022 | 38/38 | – | 100% |
+| GDP, quarterly (national) | 96 | Q1 2008 | – | – | 66% |
+| GRDP, quarterly (provinces) | 1,896 | Q1 2010 | 38/38 | – | 96% |
+| GDP, annual (national) | 102 | 2008 | – | – | 100% |
+| GRDP, annual (provinces) | 5,793 | 2010 | 38/38 | – | 98% |
+| GRDP, annual (cities, kota only) | 3,516 | 2010 | 33/38 | 99 | 100% |
+| Investment realization, quarterly | 304 | Q4 1981 | 38/38 | – | 97% |
+| Investment realization, annual | 129 | 1990 | 38/38 | – | 99% |
+| Labour force, half-yearly (Sakernas) | 335 | Aug 1986 | 1/38 | – | 5% |
+| Wages, half-yearly (Sakernas) | 39 | Feb 2008 | 38/38 | – | 100% |
+| Wages, annual (national by industry) | 91 | 1991 | – | – | 100% |
+| Informal wages, annual (regencies) | 912 | 2018 | 23/38 | 318 | 49% |
+| Poverty, half-yearly (Mar/Sep) | 57 | Mar 2011 | – | – | 100% |
+| Poverty, annual (regencies) | 2,031 | 2005 | 34/38 | 517 | 99% |
+| Gini, half-yearly (Mar/Sep) | 116 | Mar 2011 | 38/38 | – | 100% |
+
+## Series behind the latest period
+
+Sub-annual series groups that stop before their dataset's latest period, largest first. A national or provincial group one period behind means the update missed it, or the source has not yet published that breakdown.
+
+| Dataset | Series group | Series | Last period |
+|---|---|---:|---|
+| GDP, quarterly (national) | Gross Domestic Product: SNA 2008: 2010p | 33 | Q2 2026 |
+| GRDP, quarterly (provinces) | Gross Domestic Product: SNA 2008: 2010p | 36 | Q1 2026 |
+| GRDP, quarterly (provinces) | Gross Domestic Product: SNA 2008: Quarterly | 36 | Q1 2026 |
+| Investment realization, quarterly | Investment Realization: Foreign: Tertiary Sector | 4 | Q4 2025 |
+| Investment realization, quarterly | Investment Realization: Domestic: Tertiary Sector | 2 | Q1 2020 |
+| Investment realization, quarterly | Investment Realization: Domestic: Papua | 1 | Q2 2026 |
+| Investment realization, quarterly | Investment Realization: Foreign: Papua | 1 | Q1 2009 |
+| Labour force, half-yearly (Sakernas) | Labour Force: Working: Semiannually | 34 | Feb 2026 |
+| Labour force, half-yearly (Sakernas) | Labour Force: Urban: Working | 7 | Feb 2026 |
+| Labour force, half-yearly (Sakernas) | Labour Force: Rural: Working | 7 | Feb 2026 |
+| Labour force, half-yearly (Sakernas) | Number of Workers: Formal and Informal: Gorontalo | 3 | Feb 2026 |
+| Labour force, half-yearly (Sakernas) | Labour Force: 0 Hour (Temporarily Not Working): 55-59 Years | 1 | Aug 2025 |
+
+## Series by topic
+
+| Topic | Series | Without data | First | Last |
+|---|---:|---:|---|---|
+| GDP | 11,403 | 0 | 2008 | Sep 2026 |
+| Poverty | 2,333 | 0 | 1970 | Dec 2026 |
+| Wages | 1,134 | 15 | 1991 | Aug 2026 |
+| CPI | 516 | 0 | 2022 | Nov 2026 |
+| Labour | 500 | 25 | 1984 | Dec 2026 |
+| Investment | 433 | 0 | 1981 | Sep 2026 |
+| Inequality | 234 | 2 | 2005 | Dec 2026 |
+
+## Data gaps
+
+42 series have no observations. By topic: Labour 25, Wages 15, Inequality 2.
+
+<details><summary>List</summary>
+
+- Average Monthly Net Wage: Informal: Agriculture: Jakarta: Central Jakarta Municipality
+- Average Monthly Net Wage: Informal: Manufacturing: Papua Mountains: Central Mamberamo Regency
+- Average Monthly Net Wage: Informal: Manufacturing: Papua Mountains: Jayawijaya Regency
+- Average Monthly Net Wage: Informal: Manufacturing: Papua Mountains: Lanny Jaya Regency
+- Average Monthly Net Wage: Informal: Manufacturing: Papua Mountains: Nduga Regency
+- Average Monthly Net Wage: Informal: Manufacturing: Papua Mountains: Pegunungan Bintang Regency
+- Average Monthly Net Wage: Informal: Manufacturing: Papua Mountains: Tolikara Regency
+- Average Monthly Net Wage: Informal: Manufacturing: Papua Mountains: Yahukimo Regency
+- Average Monthly Net Wage: Informal: Manufacturing: Papua Mountains: Yalimo Regency
+- Average Monthly Net Wage: Informal: Manufacturing: South Papua: Asmat Regency
+- Average Monthly Net Wage: Informal: Service: Papua Mountains: Central Mamberamo Regency
+- Average Monthly Net Wage: Informal: Service: Papua Mountains: Lanny Jaya Regency
+- Average Monthly Net Wage: Informal: Service: Papua Mountains: Nduga Regency
+- Average Monthly Net Wage: Informal: Service: Papua Mountains: Yahukimo Regency
+- Average Monthly Net Wage: Informal: Service: Papua Mountains: Yalimo Regency
+- Gini Coefficient Index: Rural: Jakarta
+- Gini Coefficient Index: Rural: Jakarta
+- Labour Force: Accommodation and Food Service Activities: Casual Agricultural Worker
+- Labour Force: Agriculture, Forestry, and Fishing: Casual Non-Agricultural Worker
+- Labour Force: Arts, Other Service Activities, Household Activities, and Activities of International Organizations and Bodies: Casual Agricultural Worker
+- Labour Force: Construction: Casual Agricultural Worker
+- Labour Force: Education: Casual Agricultural Worker
+- Labour Force: Electricity, Gas, Steam and Air Conditioning Supply: Casual Agricultural Worker
+- Labour Force: Electricity, Gas, Steam and Air Conditioning Supply: Employer Assisted by Permanent and Paid Worker
+- Labour Force: Financial and Insurance Activities: Casual Agricultural Worker
+- Labour Force: Human Health and Social Work Activities: Casual Agricultural Worker
+- Labour Force: Manufacturing: Casual Agricultural Worker
+- Labour Force: Mining and Quarrying: Casual Agricultural Worker
+- Labour Force: Professional, Scientific, Technical, Administrative, and Support Activities: Casual Agricultural Worker
+- Labour Force: Public Administration and Defence; Compulsory Social Security: Casual Agricultural Worker
+- Labour Force: Public Administration and Defence; Compulsory Social Security: Casual Non-Agricultural Worker
+- Labour Force: Public Administration and Defence; Compulsory Social Security: Employer Assisted by Permanent and Paid Worker
+- Labour Force: Public Administration and Defence; Compulsory Social Security: Employer Assisted by Temporary Worker/Family Worker/Unpaid Worker
+- Labour Force: Public Administration and Defence; Compulsory Social Security: Own-Account Worker
+- Labour Force: Public Administration and Defence; Compulsory Social Security: Unpaid/Contributing Family Worker
+- Labour Force: Publishing and Telecommunication Activities: Casual Agricultural Worker
+- Labour Force: Real Estate Activities: Casual Agricultural Worker
+- Labour Force: Real Estate Activities: Unpaid/Contributing Family Worker
+- Labour Force: Transportation and Storage: Casual Agricultural Worker
+- Labour Force: Water Supply, Sewerage, Waste Management and Remediation Activities: Casual Agricultural Worker
+- Labour Force: Water Supply, Sewerage, Waste Management and Remediation Activities: Employer Assisted by Permanent and Paid Worker
+- Labour Force: Wholesale and Retail Trade: Casual Agricultural Worker
+
+</details>
+
+## Analyses
+
+| Script | Output last written |
+|---|---|
+| [`gdp_contrib_q3.py`](analysis/gdp_contrib_q3.py) | 06 Dec 2026 |
+| [`real_wage_by_province.py`](analysis/real_wage_by_province.py) | 06 Dec 2026 |
+| [`real_wage_vs_gdppc.py`](analysis/real_wage_vs_gdppc.py) | 06 Dec 2026 |
+
+## Recent changes
+
+| Date | Change |
+|---|---|
+| 2026-12-06 | Add BKPM investment realization (FDI and domestic) by sector and province |
+| 2026-12-06 | Refresh CPI to Nov 2026, provincial GRDP to Q3 2026, labour and wages to Aug 2026 |
+| 2026-12-06 | Add city-level GRDP, Q3 2026 GDP, and GDP contribution analysis |
+| 2026-11-15 | Add Gini and extended poverty series; add `idstats.py add` |
+| 2026-10-12 | Indonesia economic data warehouse |
+
+## How to update
+
+1. Download the stale series as .xlsx into `download/`.
+2. `python idstats.py add download/<file>.xlsx` for each file.
+3. Re-run the scripts in `analysis/`, then `python report.py`.
+4. Commit and push.

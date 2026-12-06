@@ -13,6 +13,7 @@ warehouse/          compiled data (committed)
 external/           other inputs (World Bank population)
 analysis/           analysis scripts; results in analysis/out/
 idstats.py          ingest + query library / CLI
+report.py           writes STATUS.md and docs/coverage.png
 download/           raw .xlsx exports (local only, not in git)
 ```
 
@@ -25,6 +26,8 @@ download/           raw .xlsx exports (local only, not in git)
 | Poverty | ~2,300 | poverty rate, poor people, poverty line, P1/P2; national, island groups and provinces (half-yearly Mar/Sep and annual); about 510 regencies (annual) |
 | Inequality | 234 | Gini coefficient, total/urban/rural, national and 38 provinces, half-yearly (Mar/Sep) and annual, from 2005 |
 | Investment | 433 | BKPM investment realization, foreign (USD mn) and domestic (IDR bn): by sector (KBLI 2020 detail) and by province (38) and island group; quarterly to Q3 2026, annual to 2025 |
+
+See **[STATUS.md](STATUS.md)** for what is current, what is due, and known gaps (`python report.py` regenerates it).
 
 ## Quick start
 ```bash
