@@ -1,11 +1,11 @@
 # Data status
 
-Generated 06 Dec 2026 from commit `da4356e 2026-12-06` by `python report.py`.
+Generated 06 Dec 2026 from commit `e76fe39 2026-12-06` by `python report.py`.
 
 | | |
 |---|---|
-| Series | 16,553 (42 without observations) |
-| Observations | 397,546 |
+| Series | 18,148 (42 without observations) |
+| Observations | 424,602 |
 | Topics | CPI, GDP, Inequality, Investment, Labour, Poverty, Wages |
 | Latest source update | 01 Dec 2026 |
 | Freshness | All datasets are up to date. |
@@ -21,7 +21,8 @@ Next release dates are estimates from usual publication lags, not an official ca
 | GRDP, quarterly (provinces) | Q3 2026 | Q4 2026 | Feb 2027 | ✅ Up to date |
 | GDP, annual (national) | 2025 | 2026 | Feb 2027 | ✅ Up to date |
 | GRDP, annual (provinces) | 2025 | 2026 | Feb 2027 | ✅ Up to date |
-| GRDP, annual (cities, kota only) | 2025 | 2026 | May 2027 | ✅ Up to date |
+| GRDP, quarterly (regencies, totals) | Q2 2026 | Q3 2026 | Jan 2027 | ✅ Up to date |
+| GRDP, annual (regencies and cities) | 2025 | 2026 | May 2027 | ✅ Up to date |
 | Investment realization, quarterly | Q3 2026 | Q4 2026 | Jan 2027 | ✅ Up to date |
 | Investment realization, annual | 2025 | 2026 | Jan 2027 | ✅ Up to date |
 | Labour force, half-yearly (Sakernas) | Aug 2026 | Feb 2027 | Jun 2027 | ✅ Up to date |
@@ -40,19 +41,20 @@ Length is the span from a series' first to its last period. *Typical* is the med
 
 | Dataset | Series | Earliest start | Typical length | Shortest – longest | Obs per series (typical) | ≥ 10 years | With gaps |
 |---|---:|---|---:|---:|---:|---:|---:|
-| CPI, monthly (national, provinces) | 516 | Jan 2022 | 4 yrs | 3.9 – 5 yrs | 47 | 0% | 12 |
-| GDP, quarterly (national) | 96 | Q1 2008 | 19 yrs | 16.5 – 19 yrs | 75 | 100% | 0 |
+| CPI, monthly (national, provinces) | 516 | Jan 2022 | 3.9 yrs | 3.9 – 4.9 yrs | 47 | 0% | 12 |
+| GDP, quarterly (national) | 96 | Q1 2008 | 19 yrs | 17 – 19 yrs | 75 | 100% | 0 |
 | GRDP, quarterly (provinces) | 1,896 | Q1 2010 | 17 yrs | 2.8 – 17 yrs | 67 | 90% | 0 |
-| GDP, annual (national) | 102 | 2008 | 18 yrs | 16.0 – 18 yrs | 18 | 100% | 0 |
+| GDP, annual (national) | 102 | 2008 | 18 yrs | 16 – 18 yrs | 18 | 100% | 0 |
 | GRDP, annual (provinces) | 5,793 | 2010 | 16 yrs | 2.0 – 16 yrs | 16 | 90% | 41 |
-| GRDP, annual (cities, kota only) | 3,516 | 2010 | 16 yrs | 6.0 – 16 yrs | 16 | 100% | 0 |
+| GRDP, quarterly (regencies, totals) | 798 | Q1 2022 | 4.5 yrs | 4.5 – 4.5 yrs | 18 | 0% | 0 |
+| GRDP, annual (regencies and cities) | 4,313 | 2010 | 16 yrs | 6.0 – 16 yrs | 16 | 100% | 0 |
 | Investment realization, quarterly | 304 | Q4 1981 | 36 yrs | 0.2 – 45 yrs | 102 | 96% | 274 |
 | Investment realization, annual | 129 | 1990 | 36 yrs | 3.0 – 36 yrs | 34 | 94% | 59 |
-| Labour force, half-yearly (Sakernas) | 335 | Aug 1986 | 6 yrs | 0.5 – 40 yrs | 5 | 50% | 166 |
+| Labour force, half-yearly (Sakernas) | 335 | Aug 1986 | 5.5 yrs | 0.5 – 40 yrs | 5 | 50% | 166 |
 | Wages, half-yearly (Sakernas) | 39 | Feb 2008 | 19 yrs | 3.5 – 19 yrs | 38 | 90% | 0 |
 | Wages, annual (national by industry) | 91 | 1991 | 11 yrs | 8.0 – 35 yrs | 11 | 99% | 4 |
-| Informal wages, annual (regencies) | 912 | 2018 | 7 yrs | 1.0 – 8 yrs | 6 | 0% | 452 |
-| Poverty, half-yearly (Mar/Sep) | 57 | Mar 2011 | 10 yrs | 10.5 – 16 yrs | 20 | 100% | 57 |
+| Informal wages, annual (regencies) | 912 | 2018 | 7.0 yrs | 1.0 – 8.0 yrs | 6 | 0% | 452 |
+| Poverty, half-yearly (Mar/Sep) | 57 | Mar 2011 | 10 yrs | 10 – 16 yrs | 20 | 100% | 57 |
 | Poverty, annual (regencies) | 2,031 | 2005 | 21 yrs | 1.0 – 21 yrs | 21 | 98% | 26 |
 | Gini, half-yearly (Mar/Sep) | 116 | Mar 2011 | 16 yrs | 2.5 – 16 yrs | 30 | 90% | 104 |
 
@@ -62,7 +64,7 @@ Length is the span from a series' first to its last period. *Typical* is the med
 
 | Series | Frequency | From | To | Length | Observations |
 |---|---|---|---|---:|---:|
-| Real GDP (2010 prices), quarterly | Quarterly | Q1 2010 | Q2 2026 | 16 yrs | 66 |
+| Real GDP (2010 prices), quarterly | Quarterly | Q1 2010 | Q3 2026 | 17 yrs | 67 |
 | Real GDP (2010 prices), annual | Annual | 2010 | 2025 | 16 yrs | 16 |
 | Consumer price index | Monthly | Jan 2022 | Nov 2026 | 5 yrs | 59 |
 | Poverty rate (March) | Annual | 1970 | 2026 | 57 yrs | 39 |
@@ -79,11 +81,12 @@ Length is the span from a series' first to its last period. *Typical* is the med
 | Dataset | Series | From | Provinces | Regencies/cities | Complete |
 |---|---:|---|---:|---:|---:|
 | CPI, monthly (national, provinces) | 516 | Jan 2022 | 38/38 | – | 100% |
-| GDP, quarterly (national) | 96 | Q1 2008 | – | – | 66% |
+| GDP, quarterly (national) | 96 | Q1 2008 | – | – | 100% |
 | GRDP, quarterly (provinces) | 1,896 | Q1 2010 | 38/38 | – | 96% |
 | GDP, annual (national) | 102 | 2008 | – | – | 100% |
 | GRDP, annual (provinces) | 5,793 | 2010 | 38/38 | – | 98% |
-| GRDP, annual (cities, kota only) | 3,516 | 2010 | 33/38 | 99 | 100% |
+| GRDP, quarterly (regencies, totals) | 798 | Q1 2022 | 38/38 | 399 | 100% |
+| GRDP, annual (regencies and cities) | 4,313 | 2010 | 38/38 | 499 | 100% |
 | Investment realization, quarterly | 304 | Q4 1981 | 38/38 | – | 97% |
 | Investment realization, annual | 129 | 1990 | 38/38 | – | 99% |
 | Labour force, half-yearly (Sakernas) | 335 | Aug 1986 | 1/38 | – | 5% |
@@ -100,7 +103,6 @@ Sub-annual series groups that stop before their dataset's latest period, largest
 
 | Dataset | Series group | Series | Last period |
 |---|---|---:|---|
-| GDP, quarterly (national) | Gross Domestic Product: SNA 2008: 2010p | 33 | Q2 2026 |
 | GRDP, quarterly (provinces) | Gross Domestic Product: SNA 2008: 2010p | 36 | Q1 2026 |
 | GRDP, quarterly (provinces) | Gross Domestic Product: SNA 2008: Quarterly | 36 | Q1 2026 |
 | Investment realization, quarterly | Investment Realization: Foreign: Tertiary Sector | 4 | Q4 2025 |
@@ -117,7 +119,7 @@ Sub-annual series groups that stop before their dataset's latest period, largest
 
 | Topic | Series | Without data | First | Last |
 |---|---:|---:|---|---|
-| GDP | 11,403 | 0 | 2008 | Sep 2026 |
+| GDP | 12,998 | 0 | 2008 | Sep 2026 |
 | Poverty | 2,333 | 0 | 1970 | Dec 2026 |
 | Wages | 1,134 | 15 | 1991 | Aug 2026 |
 | CPI | 516 | 0 | 2022 | Nov 2026 |
@@ -188,6 +190,7 @@ Sub-annual series groups that stop before their dataset's latest period, largest
 
 | Date | Change |
 |---|---|
+| 2026-12-06 | Status report: series length by dataset and headline series |
 | 2026-12-06 | Add data status report (STATUS.md, coverage chart, report.py) |
 | 2026-12-06 | Add BKPM investment realization (FDI and domestic) by sector and province |
 | 2026-12-06 | Refresh CPI to Nov 2026, provincial GRDP to Q3 2026, labour and wages to Aug 2026 |

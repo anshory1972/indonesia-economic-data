@@ -1,6 +1,6 @@
 # Indonesia economic data
 
-A compiled, analysis-ready set of about 16,600 Indonesian statistical series (GDP/GRDP, CPI,
+A compiled, analysis-ready set of about 18,100 Indonesian statistical series (GDP/GRDP, CPI,
 labour force, wages, poverty, inequality, investment), with a small Python library to search and reshape them.
 The underlying statistics are published by **BPS (Statistics Indonesia)** and, for investment,
 by the **Ministry of Investment (BKPM)**, and compiled here.
@@ -13,13 +13,13 @@ warehouse/          compiled data (committed)
 external/           other inputs (World Bank population)
 analysis/           analysis scripts; results in analysis/out/
 idstats.py          ingest + query library / CLI
-report.py           writes STATUS.md and docs/coverage.png
+report.py           writes STATUS.md and the charts in docs/
 download/           raw .xlsx exports (local only, not in git)
 ```
 
 | Topic | Series | Coverage |
 |---|---|---|
-| GDP / GRDP (SNA 2008) | ~11,400 | national + 38 provinces, annual/quarterly, current and constant 2010 prices, 2008 to Q3 2026; GRDP by industry for 99 cities (kota), annual 2010 to 2025 |
+| GDP / GRDP (SNA 2008) | ~13,000 | national + 38 provinces, annual/quarterly, current and constant 2010 prices, 2008 to Q3 2026; total GRDP for ~410 regencies (kabupaten), current and constant 2010 prices, annual 2010 to 2025 and quarterly 2022 to Q2 2026; GRDP by industry for 99 cities (kota), annual 2010 to 2025 |
 | Wages | ~1,100 | national by industry/sex/area; province (half-yearly to Aug 2026); informal wages for ~310 regencies |
 | CPI (2022=100) | ~500 | national and province, monthly, 2022 to Nov 2026 |
 | Labour | ~500 | labour force by education, hours, industry, status; formal/informal by province; to Aug 2026 |
@@ -91,4 +91,6 @@ db.long(db.search(topic="CPI", level="province"))   # tidy long table + metadata
 - Annual poverty and Gini series dated `2026-12-01` already hold a 2026 value, which comes from the
   March 2026 survey. Use the half-yearly (`H`) series when the survey round matters.
 - The Gini coefficient is stored as a ratio (for example 0.38), although its `unit` column says `%`.
-- 46 series come with no observations (mostly new Papua provinces and casual-worker splits). `n_obs = 0`.
+- Regency (kabupaten) GRDP is totals only, not by industry. A handful of regencies lack one frequency or price basis at source,
+  and the regencies moved to South West Papua in 2022 appear under West Papua in the annual tables.
+- 42 series come with no observations (mostly new Papua provinces and casual-worker splits). `n_obs = 0`.

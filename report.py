@@ -31,7 +31,8 @@ DATASETS = [
     ("GRDP, quarterly (provinces)",              dict(topic="GDP", freq="Q", level="province"),  3,  36),
     ("GDP, annual (national)",                   dict(topic="GDP", freq="A", level="national"), 12,  36),
     ("GRDP, annual (provinces)",                 dict(topic="GDP", freq="A", level="province"), 12,  36),
-    ("GRDP, annual (cities, kota only)",                    dict(topic="GDP", freq="A", level="regency"),  12, 150),
+    ("GRDP, quarterly (regencies, totals)",      dict(topic="GDP", freq="Q", level="regency"),   3, 100),
+    ("GRDP, annual (regencies and cities)",      dict(topic="GDP", freq="A", level="regency"),  12, 150),
     ("Investment realization, quarterly",        dict(topic="Investment", freq="Q"),             3,  30),
     ("Investment realization, annual",           dict(topic="Investment", freq="A"),            12,  30),
     ("Labour force, half-yearly (Sakernas)",     dict(topic="Labour", freq="H"),                 6,  95),
@@ -42,6 +43,12 @@ DATASETS = [
     ("Poverty, annual (regencies)",              dict(topic="Poverty", freq="A", level="regency"),12, 31),
     ("Gini, half-yearly (Mar/Sep)",              dict(topic="Inequality", freq="H"),             6, 107),
 ]
+
+
+def _y(v: float) -> str:
+    """Years: one decimal below 10, whole years above."""
+    return f"{v:.1f}" if v < 10 else f"{v:.0f}"
+
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
@@ -157,8 +164,8 @@ def main(today: dt.date | None = None) -> None:
         ln, c = r.len, select(cat, next(f for lab, f, _, _ in DATASETS if lab == r.label))
         med = ln.years.median()
         span = period(c.first_obs.min(), r.step)
-        L.append(f"| {r.label} | {r.n:,} | {span} | {med:.0f} yrs | "
-                 f"{ln.years.min():.1f} – {ln.years.max():.0f} yrs | {ln.n_obs.median():.0f} | "
+        L.append(f"| {r.label} | {r.n:,} | {span} | {_y(med)} yrs | "
+                 f"{_y(ln.years.min())} – {_y(ln.years.max())} yrs | {ln.n_obs.median():.0f} | "
                  f"{(ln.years >= 10).mean():.0%} | {int(ln.gaps.sum()):,} |")
     L.append("\n![Series length by dataset](docs/series_length.png)\n")
 
@@ -291,7 +298,7 @@ def length_chart(ds: pd.DataFrame, path: Path) -> None:
         ax.plot([y.min(), y.max()], [i, i], color=pale, lw=2, solid_capstyle="round", zorder=1)
         ax.barh(i, max(q3 - q1, 0.15), left=q1, height=0.45, color=blue, edgecolor="none", zorder=2)
         ax.plot([med, med], [i - 0.3, i + 0.3], color=ink, lw=2, zorder=3)
-        ax.text(y.max() + 0.6, i, f"median {med:.0f} yrs", va="center", fontsize=8, color=ink2)
+        ax.text(y.max() + 0.6, i, f"median {_y(med)} yrs", va="center", fontsize=8, color=ink2)
     ax.set_yticks(range(len(d)), d.label, fontsize=8.5, color=ink)
     ax.set_xlabel("Series length, years", fontsize=8.5, color=ink2)
     ax.set_xlim(0, max(r.len.years.max() for r in d.itertuples()) + 9)
