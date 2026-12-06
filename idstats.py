@@ -63,6 +63,22 @@ TOPICS = {
     "Number of Workers": "Labour",
     "Percentage of Formal Labor": "Labour",
     "Percentage of Informal Labor": "Labour",
+    "Unemployment Rate": "Labour",
+    "Not in Labour Force": "Labour",
+    "Man-days": "Labour",
+    "Labour Force Participation Rate": "Labour",
+    "Number of Permanent and Contract Construction Workers": "Labour",
+    "Unemployment": "Labour",
+    "Number of Civil Servants": "Labour",
+    "Job Vacancies": "Labour",
+    "Employment Rate": "Labour",
+    "Registered Job Applicants": "Labour",
+    "Registered Indonesian Workers": "Labour",
+    "Indonesia Workers": "Labour",
+    "Open Unemployment": "Labour",
+    "Expatriate Workers": "Labour",
+    "Labor Force": "Labour",
+    "Dismissal": "Labour",
     "Average Monthly Net Wage": "Wages",
     "Monthly Average Wage": "Wages",
     "Percentage of Poor People": "Poverty",
@@ -175,16 +191,22 @@ def tag(meta: pd.DataFrame) -> pd.DataFrame:
             # "...: Aceh: Aceh Besar Regency" -> province is the segment before
             prov = parts[idx - 1]
             return _province(prov) or prov, parts[idx], "regency", parts[idx]
+        last = _province(parts[-1]) if len(parts) > 1 else None
+        if sub in ISLAND_GROUPS and last and parts[-1] != sub:
+            # Subnational gives the island group but the name ends in a province ("...: 15-24 Years: Bali")
+            return last, None, "province", last
         if sub in ISLAND_GROUPS and not _province(sub):  # e.g. "Number of Poor People: Bali and Nusa Tenggara"
             return None, None, "island_group", sub
         if sub and not _province(sub):
             # regency named without a suffix: "...: South Sumatera: Ogan Komering Ilir"
             prov = next((_province(p) for p in parts[1:] if _province(p)), None)
             if prov:
-                return prov, sub, "regency", sub
-        if sub:
-            prov = _province(sub) or sub
-            return prov, None, "province", prov
+                # GRDP names regencies without a suffix; add it so the name matches the other topics
+                reg = sub if re.search(_REGENCY, sub) else f"{sub} Regency"
+                return prov, reg, "regency", reg
+        if sub and _province(sub):
+            return _province(sub), None, "province", _province(sub)
+        # anything else in Subnational is not a place (e.g. "Tahunan" = annual, "Gedung" = building)
         return None, None, "national", row.country
 
     rl = [region_and_level(r, p) for r, p in zip(m.itertuples(), segs)]

@@ -1,13 +1,13 @@
 # Data status
 
-Generated 06 Dec 2026 from commit `e76fe39 2026-12-06` by `python report.py`.
+Generated 06 Dec 2026 from commit `d307383 2026-12-06` by `python report.py`.
 
 | | |
 |---|---|
-| Series | 18,148 (42 without observations) |
-| Observations | 424,602 |
+| Series | 22,986 (42 without observations) |
+| Observations | 463,303 |
 | Topics | CPI, GDP, Inequality, Investment, Labour, Poverty, Wages |
-| Latest source update | 01 Dec 2026 |
+| Latest source update | 02 Dec 2026 |
 | Freshness | All datasets are up to date. |
 
 ## Freshness
@@ -26,6 +26,8 @@ Next release dates are estimates from usual publication lags, not an official ca
 | Investment realization, quarterly | Q3 2026 | Q4 2026 | Jan 2027 | ✅ Up to date |
 | Investment realization, annual | 2025 | 2026 | Jan 2027 | ✅ Up to date |
 | Labour force, half-yearly (Sakernas) | Aug 2026 | Feb 2027 | Jun 2027 | ✅ Up to date |
+| Labour market, annual (all levels) | 2026 | 2027 | Apr 2028 | ✅ Up to date |
+| Unemployment rate, annual (regencies) | 2026 | 2027 | Apr 2028 | ✅ Up to date |
 | Wages, half-yearly (Sakernas) | Aug 2026 | Feb 2027 | Jun 2027 | ✅ Up to date |
 | Wages, annual (national by industry) | 2025 | 2026 | Apr 2027 | ✅ Up to date |
 | Informal wages, annual (regencies) | 2025 | 2026 | Jun 2027 | ✅ Up to date |
@@ -50,7 +52,9 @@ Length is the span from a series' first to its last period. *Typical* is the med
 | GRDP, annual (regencies and cities) | 4,313 | 2010 | 16 yrs | 6.0 – 16 yrs | 16 | 100% | 0 |
 | Investment realization, quarterly | 304 | Q4 1981 | 36 yrs | 0.2 – 45 yrs | 102 | 96% | 274 |
 | Investment realization, annual | 129 | 1990 | 36 yrs | 3.0 – 36 yrs | 34 | 94% | 59 |
-| Labour force, half-yearly (Sakernas) | 335 | Aug 1986 | 5.5 yrs | 0.5 – 40 yrs | 5 | 50% | 166 |
+| Labour force, half-yearly (Sakernas) | 3,297 | Aug 1986 | 1.5 yrs | 0.5 – 40 yrs | 3 | 5% | 172 |
+| Labour market, annual (all levels) | 1,948 | 1984 | 9.0 yrs | 1.0 – 43 yrs | 9 | 45% | 335 |
+| Unemployment rate, annual (regencies) | 502 | 2014 | 10 yrs | 1.0 – 12 yrs | 10 | 65% | 292 |
 | Wages, half-yearly (Sakernas) | 39 | Feb 2008 | 19 yrs | 3.5 – 19 yrs | 38 | 90% | 0 |
 | Wages, annual (national by industry) | 91 | 1991 | 11 yrs | 8.0 – 35 yrs | 11 | 99% | 4 |
 | Informal wages, annual (regencies) | 912 | 2018 | 7.0 yrs | 1.0 – 8.0 yrs | 6 | 0% | 452 |
@@ -69,6 +73,9 @@ Length is the span from a series' first to its last period. *Typical* is the med
 | Consumer price index | Monthly | Jan 2022 | Nov 2026 | 5 yrs | 59 |
 | Poverty rate (March) | Annual | 1970 | 2026 | 57 yrs | 39 |
 | Gini coefficient, half-yearly | Half-yearly | Mar 2011 | Mar 2026 | 16 yrs | 30 |
+| Unemployment rate, half-yearly | Half-yearly | Feb 2018 | Aug 2026 | 9 yrs | 18 |
+| Labour force participation rate | Half-yearly | Feb 2018 | Aug 2026 | 9 yrs | 18 |
+| Employment (number working), annual | Annual | 1984 | 2026 | 43 yrs | 43 |
 | Average net wage, half-yearly | Half-yearly | Feb 2008 | Aug 2026 | 19 yrs | 38 |
 | Average net wage, quarterly | Quarterly | Feb 2013 | Aug 2026 | 14 yrs | 33 |
 | FDI realization (USD mn) | Quarterly | Q1 1990 | Q3 2026 | 37 yrs | 147 |
@@ -89,7 +96,9 @@ Length is the span from a series' first to its last period. *Typical* is the med
 | GRDP, annual (regencies and cities) | 4,313 | 2010 | 38/38 | 499 | 100% |
 | Investment realization, quarterly | 304 | Q4 1981 | 38/38 | – | 97% |
 | Investment realization, annual | 129 | 1990 | 38/38 | – | 99% |
-| Labour force, half-yearly (Sakernas) | 335 | Aug 1986 | 1/38 | – | 5% |
+| Labour force, half-yearly (Sakernas) | 3,297 | Aug 1986 | 38/38 | – | 1% |
+| Labour market, annual (all levels) | 1,948 | 1984 | 38/38 | 501 | 11% |
+| Unemployment rate, annual (regencies) | 502 | 2014 | 38/38 | 501 | 29% |
 | Wages, half-yearly (Sakernas) | 39 | Feb 2008 | 38/38 | – | 100% |
 | Wages, annual (national by industry) | 91 | 1991 | – | – | 100% |
 | Informal wages, annual (regencies) | 912 | 2018 | 23/38 | 318 | 49% |
@@ -109,21 +118,21 @@ Sub-annual series groups that stop before their dataset's latest period, largest
 | Investment realization, quarterly | Investment Realization: Domestic: Tertiary Sector | 2 | Q1 2020 |
 | Investment realization, quarterly | Investment Realization: Domestic: Papua | 1 | Q2 2026 |
 | Investment realization, quarterly | Investment Realization: Foreign: Papua | 1 | Q1 2009 |
-| Labour force, half-yearly (Sakernas) | Labour Force: Working: Semiannually | 34 | Feb 2026 |
-| Labour force, half-yearly (Sakernas) | Labour Force: Urban: Working | 7 | Feb 2026 |
-| Labour force, half-yearly (Sakernas) | Labour Force: Rural: Working | 7 | Feb 2026 |
-| Labour force, half-yearly (Sakernas) | Number of Workers: Formal and Informal: Gorontalo | 3 | Feb 2026 |
-| Labour force, half-yearly (Sakernas) | Labour Force: 0 Hour (Temporarily Not Working): 55-59 Years | 1 | Aug 2025 |
+| Labour force, half-yearly (Sakernas) | Labour Force: 15 Years and Over: Working | 560 | Feb 2026 |
+| Labour force, half-yearly (Sakernas) | Labour Force: Urban: Semiannually | 272 | Feb 2026 |
+| Labour force, half-yearly (Sakernas) | Labour Force: Rural: Semiannually | 261 | Feb 2026 |
+| Labour force, half-yearly (Sakernas) | Labour Force: Working: Semiannually | 243 | Feb 2026 |
+| Labour force, half-yearly (Sakernas) | Labour Force: Semiannually: Female | 228 | Feb 2026 |
 
 ## Series by topic
 
 | Topic | Series | Without data | First | Last |
 |---|---:|---:|---|---|
 | GDP | 12,998 | 0 | 2008 | Sep 2026 |
+| Labour | 5,338 | 25 | 1984 | Dec 2026 |
 | Poverty | 2,333 | 0 | 1970 | Dec 2026 |
 | Wages | 1,134 | 15 | 1991 | Aug 2026 |
 | CPI | 516 | 0 | 2022 | Nov 2026 |
-| Labour | 500 | 25 | 1984 | Dec 2026 |
 | Investment | 433 | 0 | 1981 | Sep 2026 |
 | Inequality | 234 | 2 | 2005 | Dec 2026 |
 
@@ -190,6 +199,7 @@ Sub-annual series groups that stop before their dataset's latest period, largest
 
 | Date | Change |
 |---|---|
+| 2026-12-06 | Add regency (kabupaten) GRDP totals; national 2010p expenditure GDP to Q3 2026 |
 | 2026-12-06 | Status report: series length by dataset and headline series |
 | 2026-12-06 | Add data status report (STATUS.md, coverage chart, report.py) |
 | 2026-12-06 | Add BKPM investment realization (FDI and domestic) by sector and province |
