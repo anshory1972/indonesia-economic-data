@@ -1,6 +1,6 @@
 # Indonesia economic data
 
-A compiled, analysis-ready set of about 12,600 Indonesian statistical series (GDP/GRDP, CPI,
+A compiled, analysis-ready set of about 16,100 Indonesian statistical series (GDP/GRDP, CPI,
 labour force, wages, poverty, inequality), with a small Python library to search and reshape them.
 The underlying statistics are published by **BPS (Statistics Indonesia)** and compiled here.
 
@@ -17,7 +17,7 @@ download/           raw .xlsx exports (local only, not in git)
 
 | Topic | Series | Coverage |
 |---|---|---|
-| GDP / GRDP (SNA 2008) | ~7,900 | national + 38 provinces, annual/quarterly, current and constant 2010 prices, 2008 to Q2 2026 |
+| GDP / GRDP (SNA 2008) | ~11,400 | national + 38 provinces, annual/quarterly, current and constant 2010 prices, 2008 to Q3 2026; GRDP by industry for 99 cities (kota), annual 2010 to 2025 |
 | Wages | ~1,100 | national by industry/sex/area; province; informal wages for ~310 regencies |
 | CPI (2022=100) | ~500 | national and province, monthly, 2022 to Aug 2026 |
 | Labour | ~500 | labour force by education, hours, industry, status; formal/informal by province |
@@ -36,6 +36,8 @@ python idstats.py search wage bali
   real GDP per capita, 2016 to 2025.
 - [`analysis/real_wage_by_province.py`](analysis/real_wage_by_province.py): real wages vs real GRDP
   per capita for 32 provinces (population derived from Susenas poverty data).
+- [`analysis/gdp_contrib_q3.py`](analysis/gdp_contrib_q3.py): sector contributions to year-on-year
+  real GDP growth, Q3 2026.
 
 ## Adding data
 Rebuilding needs the raw series exports, which are not in the repo.
